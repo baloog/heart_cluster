@@ -8,7 +8,7 @@ In the three-cluster K-means run, **72.4%** of the records in one group had a po
 
 The result was more modest than the gap suggested. When I fitted the clustering step on training data alone, each classifier got **one more record right out of 60**, and both ROC-AUC scores fell slightly. The groups helped me describe this dataset. I still need stronger evidence that they improve prediction.
 
-[Clustering results](#what-the-clusters-revealed) · [Prediction results](#did-the-cluster-id-help) · [Lessons](#what-i-learned) · [Run locally](#run-locally) · [Data source](#data-and-attribution)
+[Clustering results](#what-the-clusters-revealed) · [Plots and summaries](#plots-and-cluster-summaries) · [Prediction results](#did-the-cluster-id-help) · [Lessons](#what-i-learned) · [Run locally](#run-locally) · [Data source](#data-and-attribution)
 
 > This is an exploratory machine learning project using historical, labeled records. The cluster IDs have no established clinical meaning. The models have not been validated for diagnosis or individual risk assessment.
 
@@ -78,7 +78,147 @@ The widest label gap (62.23 points) came from the four-component Gaussian mixtur
 
 </details>
 
-**DBSCAN found zero clusters.** At `eps=0.5` and `min_samples=5`, it labeled all 297 records as [noise](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html). The current CSV counts the noise label `-1` as one cluster and the summary calls it “Cluster -1”. With no groups to compare, the separation scores and label gap are undefined.
+**DBSCAN found zero clusters.** All 297 records were labeled as noise. The [original metrics CSV](outputs/metrics/clustering_metrics.csv) counts the noise label as a cluster. The table above leaves those comparisons undefined.
+
+## Plots and cluster summaries
+
+[View the metrics CSV](outputs/metrics/clustering_metrics.csv) · [Browse all 26 plots](outputs/figures/) · [Browse all 43 summaries](outputs/cluster_summaries/)
+
+Each pair shows the same 297 records and cluster assignments in two projections. PCA shows the two directions with the most variation. t-SNE emphasizes local neighborhoods. Colors identify groups within a single fit, so a color can represent a different group in another run.
+
+Select a plot to open it at full size. The links below each pair open the original summaries, with record counts in parentheses. The summaries use “clinically confirmed” for records labeled `target = 1`. I used the labels supplied by the dataset.
+
+### K-means with three clusters
+
+This is the full-dataset fit used to describe the three groups above. The training-only prediction experiment fits its own cluster centers.
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of K-means assignments for k = 3](outputs/figures/pca_kmeans_k3.png)](outputs/figures/pca_kmeans_k3.png) | [![t-SNE plot of K-means assignments for k = 3](outputs/figures/tsne_kmeans_k3.png)](outputs/figures/tsne_kmeans_k3.png) |
+
+[Cluster 0 (87)](outputs/cluster_summaries/kmeans_k3_cluster_0.txt) · [Cluster 1 (77)](outputs/cluster_summaries/kmeans_k3_cluster_1.txt) · [Cluster 2 (133)](outputs/cluster_summaries/kmeans_k3_cluster_2.txt)
+
+<details>
+<summary><strong>K-means with 2, 4 and 5 clusters</strong></summary>
+
+The two-cluster fit had the highest silhouette score. With five clusters, the smallest group contained 36 records.
+
+**k = 2**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of K-means assignments for k = 2](outputs/figures/pca_kmeans_k2.png)](outputs/figures/pca_kmeans_k2.png) | [![t-SNE plot of K-means assignments for k = 2](outputs/figures/tsne_kmeans_k2.png)](outputs/figures/tsne_kmeans_k2.png) |
+
+[Cluster 0 (143)](outputs/cluster_summaries/kmeans_k2_cluster_0.txt) · [Cluster 1 (154)](outputs/cluster_summaries/kmeans_k2_cluster_1.txt)
+
+**k = 4**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of K-means assignments for k = 4](outputs/figures/pca_kmeans_k4.png)](outputs/figures/pca_kmeans_k4.png) | [![t-SNE plot of K-means assignments for k = 4](outputs/figures/tsne_kmeans_k4.png)](outputs/figures/tsne_kmeans_k4.png) |
+
+[Cluster 0 (57)](outputs/cluster_summaries/kmeans_k4_cluster_0.txt) · [Cluster 1 (81)](outputs/cluster_summaries/kmeans_k4_cluster_1.txt) · [Cluster 2 (114)](outputs/cluster_summaries/kmeans_k4_cluster_2.txt) · [Cluster 3 (45)](outputs/cluster_summaries/kmeans_k4_cluster_3.txt)
+
+**k = 5**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of K-means assignments for k = 5](outputs/figures/pca_kmeans_k5.png)](outputs/figures/pca_kmeans_k5.png) | [![t-SNE plot of K-means assignments for k = 5](outputs/figures/tsne_kmeans_k5.png)](outputs/figures/tsne_kmeans_k5.png) |
+
+[Cluster 0 (68)](outputs/cluster_summaries/kmeans_k5_cluster_0.txt) · [Cluster 1 (36)](outputs/cluster_summaries/kmeans_k5_cluster_1.txt) · [Cluster 2 (88)](outputs/cluster_summaries/kmeans_k5_cluster_2.txt) · [Cluster 3 (42)](outputs/cluster_summaries/kmeans_k5_cluster_3.txt) · [Cluster 4 (63)](outputs/cluster_summaries/kmeans_k5_cluster_4.txt)
+
+</details>
+
+<details>
+<summary><strong>Gaussian mixture models with 2 to 5 components</strong></summary>
+
+The five-component fit produced groups as small as three and six records. In the three-record group, all three chest pain categories tied, although the generated summary lists only one.
+
+**k = 2**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Gaussian mixture assignments for k = 2](outputs/figures/pca_gmm_k2.png)](outputs/figures/pca_gmm_k2.png) | [![t-SNE plot of Gaussian mixture assignments for k = 2](outputs/figures/tsne_gmm_k2.png)](outputs/figures/tsne_gmm_k2.png) |
+
+[Cluster 0 (269)](outputs/cluster_summaries/gmm_k2_cluster_0.txt) · [Cluster 1 (28)](outputs/cluster_summaries/gmm_k2_cluster_1.txt)
+
+**k = 3**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Gaussian mixture assignments for k = 3](outputs/figures/pca_gmm_k3.png)](outputs/figures/pca_gmm_k3.png) | [![t-SNE plot of Gaussian mixture assignments for k = 3](outputs/figures/tsne_gmm_k3.png)](outputs/figures/tsne_gmm_k3.png) |
+
+[Cluster 0 (131)](outputs/cluster_summaries/gmm_k3_cluster_0.txt) · [Cluster 1 (127)](outputs/cluster_summaries/gmm_k3_cluster_1.txt) · [Cluster 2 (39)](outputs/cluster_summaries/gmm_k3_cluster_2.txt)
+
+**k = 4**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Gaussian mixture assignments for k = 4](outputs/figures/pca_gmm_k4.png)](outputs/figures/pca_gmm_k4.png) | [![t-SNE plot of Gaussian mixture assignments for k = 4](outputs/figures/tsne_gmm_k4.png)](outputs/figures/tsne_gmm_k4.png) |
+
+[Cluster 0 (109)](outputs/cluster_summaries/gmm_k4_cluster_0.txt) · [Cluster 1 (6)](outputs/cluster_summaries/gmm_k4_cluster_1.txt) · [Cluster 2 (143)](outputs/cluster_summaries/gmm_k4_cluster_2.txt) · [Cluster 3 (39)](outputs/cluster_summaries/gmm_k4_cluster_3.txt)
+
+**k = 5**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Gaussian mixture assignments for k = 5](outputs/figures/pca_gmm_k5.png)](outputs/figures/pca_gmm_k5.png) | [![t-SNE plot of Gaussian mixture assignments for k = 5](outputs/figures/tsne_gmm_k5.png)](outputs/figures/tsne_gmm_k5.png) |
+
+[Cluster 0 (17)](outputs/cluster_summaries/gmm_k5_cluster_0.txt) · [Cluster 1 (140)](outputs/cluster_summaries/gmm_k5_cluster_1.txt) · [Cluster 2 (131)](outputs/cluster_summaries/gmm_k5_cluster_2.txt) · [Cluster 3 (6)](outputs/cluster_summaries/gmm_k5_cluster_3.txt) · [Cluster 4 (3)](outputs/cluster_summaries/gmm_k5_cluster_4.txt)
+
+</details>
+
+<details>
+<summary><strong>Ward agglomerative clustering with 2 to 5 clusters</strong></summary>
+
+Compare the four- and five-cluster fits. The 97-record group splits into groups of 72 and 25, while the other three groups retain their sizes.
+
+**k = 2**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Ward agglomerative clustering assignments for k = 2](outputs/figures/pca_agglo_k2.png)](outputs/figures/pca_agglo_k2.png) | [![t-SNE plot of Ward agglomerative clustering assignments for k = 2](outputs/figures/tsne_agglo_k2.png)](outputs/figures/tsne_agglo_k2.png) |
+
+[Cluster 0 (160)](outputs/cluster_summaries/agglo_k2_cluster_0.txt) · [Cluster 1 (137)](outputs/cluster_summaries/agglo_k2_cluster_1.txt)
+
+**k = 3**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Ward agglomerative clustering assignments for k = 3](outputs/figures/pca_agglo_k3.png)](outputs/figures/pca_agglo_k3.png) | [![t-SNE plot of Ward agglomerative clustering assignments for k = 3](outputs/figures/tsne_agglo_k3.png)](outputs/figures/tsne_agglo_k3.png) |
+
+[Cluster 0 (137)](outputs/cluster_summaries/agglo_k3_cluster_0.txt) · [Cluster 1 (97)](outputs/cluster_summaries/agglo_k3_cluster_1.txt) · [Cluster 2 (63)](outputs/cluster_summaries/agglo_k3_cluster_2.txt)
+
+**k = 4**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Ward agglomerative clustering assignments for k = 4](outputs/figures/pca_agglo_k4.png)](outputs/figures/pca_agglo_k4.png) | [![t-SNE plot of Ward agglomerative clustering assignments for k = 4](outputs/figures/tsne_agglo_k4.png)](outputs/figures/tsne_agglo_k4.png) |
+
+[Cluster 0 (97)](outputs/cluster_summaries/agglo_k4_cluster_0.txt) · [Cluster 1 (69)](outputs/cluster_summaries/agglo_k4_cluster_1.txt) · [Cluster 2 (63)](outputs/cluster_summaries/agglo_k4_cluster_2.txt) · [Cluster 3 (68)](outputs/cluster_summaries/agglo_k4_cluster_3.txt)
+
+**k = 5**
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of Ward agglomerative clustering assignments for k = 5](outputs/figures/pca_agglo_k5.png)](outputs/figures/pca_agglo_k5.png) | [![t-SNE plot of Ward agglomerative clustering assignments for k = 5](outputs/figures/tsne_agglo_k5.png)](outputs/figures/tsne_agglo_k5.png) |
+
+[Cluster 0 (63)](outputs/cluster_summaries/agglo_k5_cluster_0.txt) · [Cluster 1 (69)](outputs/cluster_summaries/agglo_k5_cluster_1.txt) · [Cluster 2 (72)](outputs/cluster_summaries/agglo_k5_cluster_2.txt) · [Cluster 3 (68)](outputs/cluster_summaries/agglo_k5_cluster_3.txt) · [Cluster 4 (25)](outputs/cluster_summaries/agglo_k5_cluster_4.txt)
+
+</details>
+
+<details>
+<summary><strong>DBSCAN with 297 noise points and zero clusters</strong></summary>
+
+With `eps = 0.5` and `min_samples = 5`, DBSCAN assigned every record the [noise label](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html) `-1`. The CSV counts that label as one cluster and reports a zero label gap. The original summary calls it “Cluster -1”. With no clusters to compare, the separation scores and label gap are undefined.
+
+| PCA | t-SNE |
+| --- | --- |
+| [![PCA plot of all 297 records marked as noise by DBSCAN](outputs/figures/pca_dbscan_k-1.png)](outputs/figures/pca_dbscan_k-1.png) | [![t-SNE plot of all 297 records marked as noise by DBSCAN](outputs/figures/tsne_dbscan_k-1.png)](outputs/figures/tsne_dbscan_k-1.png) |
+
+[Noise (297)](outputs/cluster_summaries/dbscan_k-1_cluster_-1.txt)
+
+</details>
 
 ## Did the cluster ID help?
 
@@ -216,9 +356,9 @@ The first command runs the clustering workflow. The second reads the raw CSV ind
 | Location | Contents from the reference run |
 | --- | --- |
 | `data/processed/heart_clean.csv` | 297 complete rows |
-| `outputs/metrics/clustering_metrics.csv` | One row for each of 13 configurations |
-| `outputs/figures/` | 13 PCA plots and 13 t-SNE plots |
-| `outputs/cluster_summaries/` | 42 group summaries and one DBSCAN noise summary |
+| [`outputs/metrics/clustering_metrics.csv`](outputs/metrics/clustering_metrics.csv) | One row for each of 13 configurations |
+| [`outputs/figures/`](outputs/figures/) | 13 PCA plots and 13 t-SNE plots |
+| [`outputs/cluster_summaries/`](outputs/cluster_summaries/) | 42 group summaries and one DBSCAN noise summary |
 | Terminal | Supervised results for both classifiers, with and without the cluster ID |
 
 The overlap chart in this README uses aggregate counts from the two- and three-cluster K-means fits. It is a separate illustration in `docs/` and is not generated by either command.

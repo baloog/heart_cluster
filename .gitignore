@@ -29,10 +29,6 @@ Thumbs.db
 *.p12
 *.pfx
 
-# Cleveland data and generated files. Keep data/metadata/ and docs/ visible.
-/processed.cleveland.data
-/data/raw/
-/data/processed/
-/outputs/
+# Keep the local Cleveland data and serialized models out of Git.
 *.joblib
 *.pkl
